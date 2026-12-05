@@ -100,8 +100,9 @@ public class UserService extends IUserService.Stub {
         } catch (Throwable e) {
           Log.e("UserService", "failed to power off screen", e);
           try {
-            displayManager.requestDisplayPower(
-                Display.DEFAULT_DISPLAY, SurfaceControl.POWER_MODE_OFF);
+            // the int overload takes a Display.STATE_* value, not a SurfaceControl power mode:
+            // POWER_MODE_OFF (0) is Display.STATE_UNKNOWN, which only re-applies the current state
+            displayManager.requestDisplayPower(Display.DEFAULT_DISPLAY, Display.STATE_OFF);
             Log.i("UserService", "requestDisplayPower by int");
           } catch (Throwable e2) {
             Log.e("UserService", "failed to power off screen", e2);
@@ -114,8 +115,8 @@ public class UserService extends IUserService.Stub {
         } catch (Throwable e) {
           Log.e("UserService", "failed to power up screen", e);
           try {
-            displayManager.requestDisplayPower(
-                Display.DEFAULT_DISPLAY, SurfaceControl.POWER_MODE_NORMAL);
+            // Display.STATE_UNKNOWN resets the display to the power state it is supposed to have
+            displayManager.requestDisplayPower(Display.DEFAULT_DISPLAY, Display.STATE_UNKNOWN);
             Log.i("UserService", "requestDisplayPower by int");
           } catch (Throwable e2) {
             Log.e("UserService", "failed to power up screen", e2);
